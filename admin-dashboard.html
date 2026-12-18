@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h1, h2 {
+            color: #1d3557;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #1d3557;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Shop Dashboard - Admin Panel</h1>
+    <h3>Welcome, Admin!</h3>
+
+    <hr>
+
+    <h2>Add New Customer</h2>
+
+    <form id="customerForm">
+
+        <input
+            type="text"
+            id="customerUsername"
+            placeholder="Customer Username"
+            required
+        >
+
+        <input
+            type="password"
+            id="customerPassword"
+            placeholder="Customer Password (Minimum 8 characters)"
+            minlength="8"
+            required
+        >
+
+        <button type="submit">Create Customer</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+async function checkAdmin() {
+    try {
+        const response = await fetch("/admin-session");
+
+        const result = await response.json();
+
+        if (!result.loggedIn) {
+            window.location.href = "admin.html";
+        }
+
+    } catch (error) {
+        window.location.href = "admin.html";
+    }
+}
+
+document.getElementById("customerForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const username = document.getElementById("customerUsername").value.trim();
+    const password = document.getElementById("customerPassword").value;
+    const message = document.getElementById("message");
+
+    message.style.color = "black";
+    message.textContent = "Creating customer...";
+
+    try {
+        const response = await fetch("/admin-create-customer", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            message.style.color = "green";
+            message.textContent = result.message;
+
+            document.getElementById("customerForm").reset();
+
+        } else {
+            message.style.color = "red";
+            message.textContent = result.message;
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Server connection failed";
+    }
+
+});
+
+async function logout() {
+    await fetch("/admin-logout", {
+        method: "POST"
+    });
+
+    window.location.href = "admin.html";
+}
+
+checkAdmin();
+
+</script>
+
+</body>
+</html>
